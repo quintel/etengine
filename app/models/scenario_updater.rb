@@ -78,10 +78,6 @@ class ScenarioUpdater
     Success(persisted)
   end
 
-  def truthy?(value)
-    [true, 'true', '1'].include?(value)
-  end
-
   def extract_scenario_data
     params[:scenario] || {}
   end

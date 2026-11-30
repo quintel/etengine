@@ -6,8 +6,6 @@ class ScenarioUpdater
     class PostSaveOperations
       include Dry::Monads[:result]
 
-      TRUTHY_VALUES = Set.new([true, 'true', '1']).freeze
-
       def call(scenario, current_user)
         update_version_tag(scenario, current_user)
 

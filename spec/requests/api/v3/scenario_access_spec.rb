@@ -282,7 +282,8 @@ describe 'Scenario access granted by MyETM with API v3', :etsource_fixture do
         get(path, headers:),
         post(path, params: { scenario_users: users }, headers:, as: :json),
         put(path, params: { scenario_users: users }, headers:, as: :json),
-        delete(path, params: { scenario_users: users }, headers:, as: :json)
+        delete(path, params: { scenario_users: users }, headers:, as: :json),
+        delete("#{path}/destroy_all", headers:)
       ]
 
       expect(statuses).to all(eq(410))
