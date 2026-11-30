@@ -420,6 +420,75 @@
         95
       ],
       "note": "Compiles transform expressions from ETSource export configs, not user input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "56e04c5ba6834feeaef2fe7665c53fbbb283be5a4a7130f088f24812bdae54bc",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/stable_move/import.rb",
+      "line": 128,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.execute(\"DELETE FROM #{connection.quote_table_name(table)} WHERE #{:BRAKEMAN_SAFE_LITERAL} IN (#{ids.join(\",\")})\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "StableMove::Import",
+        "method": "delete_all"
+      },
+      "user_input": "ids.join(\",\")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Stable move import, run by ops from rake: the table comes from the fixed list of ActiveStorage tables, the column from BLOB_COLUMNS, and the ids are blob ids read from this database."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "6cb9bc849608bf64bc5232bda82e6fd7945b2f53b980b0209f797bed9d6f4696",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/stable_move/import.rb",
+      "line": 175,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.execute((\"INSERT INTO #{connection.quote_table_name(table)} (#{columns.map do\n connection.quote_column_name(column)\n end.join(\", \")}) VALUES \" + \"#{\"(#{row.each_with_index.map do\n quote(value, columns.each_index.select do\n connection.columns(table).select do\n (column.type == :binary)\n end.map(&:name).include?(columns[index])\n end.to_set.include?(index))\n end.join(\", \")})\"}\"))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "StableMove::Import",
+        "method": "insert"
+      },
+      "user_input": "row.each_with_index.map do\n quote(value, columns.each_index.select do\n connection.columns(table).select do\n (column.type == :binary)\n end.map(&:name).include?(columns[index])\n end.to_set.include?(index))\n end.join(\", \")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Stable move import, run by ops from rake: only tables a move copies are accepted, table and column names are quoted with quote_table_name and quote_column_name, and values with connection.quote, or written as hex for binary columns."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "2745087f2bda9fbef776e4f0599edd25d04284795b064a8219dfee14c9875d74",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/stable_move/import.rb",
+      "line": 180,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.execute((\"INSERT INTO #{connection.quote_table_name(table)} (#{columns.map do\n connection.quote_column_name(column)\n end.join(\", \")}) VALUES \" + \"\"))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "StableMove::Import",
+        "method": "insert"
+      },
+      "user_input": "columns.map do\n connection.quote_column_name(column)\n end.join(\", \")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Stable move import, run by ops from rake: only tables a move copies are accepted, table and column names are quoted with quote_table_name and quote_column_name, and values with connection.quote, or written as hex for binary columns."
     }
   ],
   "brakeman_version": "8.1.0"
