@@ -14,9 +14,9 @@ module StableMove
   # header carries a fingerprint of the move code, so that a file written by other code is refused.
   class Export
     CODE_FILES = %w[
-      app/models/stable_move/export.rb
-      app/models/stable_move/import.rb
-      app/models/stable_move/tables.rb
+      lib/stable_move/export.rb
+      lib/stable_move/import.rb
+      lib/stable_move/tables.rb
     ].freeze
 
     SLICE = 500
