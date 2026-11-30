@@ -163,6 +163,27 @@ describe StableMove::Import do
     end
   end
 
+  context 'when the file holds rows for a table a move does not copy' do
+    let(:tampered) do
+      users = { 'type' => 'rows', 'table' => 'users', 'columns' => ['id'], 'rows' => [[1]] }
+      messages = MessagePack::Unpacker.new(Zlib::GzipReader.new(file)).each.to_a
+      messages.insert(-2, users)
+
+      io = StringIO.new(''.b)
+      gzip = Zlib::GzipWriter.new(io)
+      messages.each { |message| gzip.write(message.to_msgpack) }
+      gzip.finish
+      io.rewind
+      io
+    end
+
+    it 'refuses it and leaves the scenarios as they were' do
+      expect { described_class.new(tampered).call }
+        .to raise_error(StableMove::Error, /holds rows for users,/)
+      expect(Scenario.pluck(:id)).to contain_exactly(outside.id, history.id, current.id)
+    end
+  end
+
   context 'when the file ends early' do
     let(:truncated) do
       Zlib::GzipReader.new(file).read.then do |raw|

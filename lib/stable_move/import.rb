@@ -152,6 +152,10 @@ module StableMove
     end
 
     def insert(table, columns, rows)
+      unless tables.include?(table)
+        raise Error, "the file holds rows for #{table}, which a move doesn't copy"
+      end
+
       binary = connection.columns(table).select { |column| column.type == :binary }.map(&:name)
       binary_at = columns.each_index.select { |index| binary.include?(columns[index]) }.to_set
       names = columns.map { |column| connection.quote_column_name(column) }
@@ -227,6 +231,10 @@ module StableMove
 
     def connection
       ActiveRecord::Base.connection
+    end
+
+    def tables
+      @tables ||= Tables.all(connection)
     end
   end
 end
