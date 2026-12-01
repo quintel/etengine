@@ -42,12 +42,14 @@ module Qernel
       end
 
       # Internal: The other participants only follow the main one, which holds the capacity.
+      #
+      # Read the available installed capacity straight from merit
       def installed_input_capacity
-        main_participant.input_capacity_per_unit * main_participant.number_of_units
+        main_participant.available_input_capacity
       end
 
       def installed_output_capacity
-        main_participant.output_capacity_per_unit * main_participant.number_of_units
+        main_participant.available_output_capacity
       end
 
       def producer_attributes

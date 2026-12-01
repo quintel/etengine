@@ -98,8 +98,36 @@ RSpec.describe 'Installed capacity of Merit participants' do
       build_adapter(Qernel::MeritFacade::LoadShiftingAdapter, [flex, double('Inflexible')])
     end
 
-    it 'has the capacity of its main participant' do
-      expect(capacity(adapter, :output)).to eq(20.0)
+    # The availability is the share of the downstream peak demand which may be shifted, so it does
+    # reduce the installed capacity, unlike for other participants.
+    it 'has the available output capacity of its main participant' do
+      expect(capacity(adapter, :output)).to eq(5.0)
+    end
+
+    it 'has the available input capacity of its main participant' do
+      expect(capacity(adapter, :input)).to eq(12.5)
+    end
+  end
+
+  describe 'an always-on battery park' do
+    let(:output_node) { double('OutputNode', query: double(electricity_output_capacity: 2500.0)) }
+    let(:adapter) { build_adapter(Qernel::MeritFacade::AlwaysOnBatteryParkAdapter, producer) }
+
+    before do
+      allow(adapter).to receive(:output_node).and_return(output_node)
+      allow(node_api).to receive(:dataset_set)
+      allow(output_node).to receive(:dataset_set)
+    end
+
+    it 'sets the output capacity of the producer' do
+      adapter.inject_installed_capacity!
+      expect(node_api).to have_received(:dataset_set).with(:electricity_output_installed_capacity, 12.0)
+    end
+
+    it 'sets the grid connection as output capacity of the output node' do
+      adapter.inject_installed_capacity!
+      expect(output_node).to have_received(:dataset_set)
+        .with(:electricity_output_installed_capacity, 2500.0)
     end
   end
 
