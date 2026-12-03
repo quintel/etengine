@@ -196,8 +196,11 @@ module Api
 
       # POST /api/v3/scenarios/interpolate
       def interpolate
+        return render_unsupported_start if params.key?(:start_scenario_id)
+
         @interpolated = Scenario::YearInterpolator.call(
-          @scenario, params.require(:end_year).to_i, current_user, current_ability
+          @scenario, params.require(:end_year).to_i, current_user, current_ability,
+          private: ActiveModel::Type::Boolean.new.cast(params[:private])
         )
 
         Scenario.transaction do
@@ -210,6 +213,8 @@ module Api
           status: :bad_request,
           json: { errors: ['Interpolated scenario must have an end year'] }
         )
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
       end
 
       # PUT-PATCH /api/v3/scenarios/:id
@@ -381,6 +386,13 @@ module Api
 
       def find_scenario
         @scenario = Scenario.find_for_calculation(params[:id])
+      end
+
+      # Interpolating from a start scenario arrived after this version
+      def render_unsupported_start
+        render status: :unprocessable_entity, json: {
+          errors: ['Interpolating from a start scenario is not supported on this version']
+        }
       end
 
       def bound_param
