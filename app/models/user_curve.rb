@@ -19,6 +19,12 @@ class UserCurve < ApplicationRecord
   # Check the metadata for the curve
   validate :validate_source_scenario_metadata
 
+  # Other apps show the title, so it is stored as plain text. Decoding entities can bring back
+  # angle brackets, so any that are left are dropped too.
+  def source_scenario_title=(title)
+    super(title && Loofah.fragment(title).text(encode_special_chars: false).delete('<>'))
+  end
+
   def curve
     @curve ||= MeritCurveSerializer.load(read_attribute(:curve))
   end

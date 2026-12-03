@@ -27,6 +27,30 @@ RSpec.describe Scenario::Persistable do
       end
     end
 
+    context 'when the preset has a curve imported from a dataset that no longer exists' do
+      let(:preset) do
+        create(:scenario).tap do |scenario|
+          create(:user_curve, scenario:).update_columns(
+            source_scenario_id: 1,
+            source_scenario_title: '<b>Imported</b>',
+            source_saved_scenario_id: 2,
+            source_dataset_key: 'retired',
+            source_end_year: 2050
+          )
+        end
+      end
+
+      let(:copied_curve) { new_scenario.user_curves.first }
+
+      it 'copies the curve with its source details' do
+        expect(copied_curve.metadata_json).to include(source_dataset_key: 'retired', source_end_year: 2050)
+      end
+
+      it 'stores the copied source title as plain text' do
+        expect(copied_curve.source_scenario_title).to eq('Imported')
+      end
+    end
+
     context 'when the new scenario already has a scaler' do
       let(:existing_scaler) do
         ScenarioScaling.new(
