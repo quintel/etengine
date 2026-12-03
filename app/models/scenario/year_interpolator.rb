@@ -49,16 +49,18 @@ class Scenario::YearInterpolator
     end
   end
 
-  def self.call(scenario:, year:, start_scenario: nil, user: nil, ability: nil)
-    new(scenario:, year:, start_scenario:, user:, ability:).call
+  def self.call(scenario:, year:, start_scenario: nil, user: nil, ability: nil, private: nil)
+    new(scenario:, year:, start_scenario:, user:, ability:, private:).call
   end
 
-  def initialize(scenario:, year:, start_scenario: nil, user: nil, ability: nil)
+  # private - Whether the new scenario is private. When nil, it follows the scenario's privacy.
+  def initialize(scenario:, year:, start_scenario: nil, user: nil, ability: nil, private: nil)
     @scenario = scenario
     @year = year
     @start_scenario = start_scenario
     @user = user
     @ability = ability
+    @private = private
   end
 
   def call
@@ -87,7 +89,7 @@ class Scenario::YearInterpolator
     clone.reload unless clone.new_record?
 
     clone.creator_id = @user&.id
-    clone.private = @scenario.clone_should_be_private?(@user, @ability)
+    clone.private = @private.nil? ? @scenario.clone_should_be_private?(@user, @ability) : @private
     clone.user_values = interpolate_input_collection(:user_values)
     clone.balanced_values = interpolate_input_collection(:balanced_values)
 
