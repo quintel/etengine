@@ -390,4 +390,48 @@ describe 'APIv3 Scenarios', :etsource_fixture do
       )
     end
   end
+
+  context 'with an explicit privacy' do
+    let(:send_data) do
+      post "/api/v3/scenarios/#{source.id}/interpolate",
+        params: { end_year: 2040, private: privacy },
+        headers:
+    end
+
+    let(:headers) { token_header }
+
+    before { source }
+
+    context 'when asked for private from a public source' do
+      let(:privacy) { true }
+
+      it 'makes the new scenario private' do
+        expect(response_data).to include('private' => true)
+      end
+    end
+
+    context 'when asked for public from a private source' do
+      let(:privacy) { false }
+
+      before { source.update!(private: true) }
+
+      it 'makes the new scenario public' do
+        expect(response_data).to include('private' => false)
+      end
+    end
+
+    context 'when a guest asks for private' do
+      let(:privacy) { true }
+      let(:headers) { {} }
+
+      it 'returns 422 Unprocessable Entity' do
+        send_data
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it 'does not save a scenario' do
+        expect { send_data }.not_to change(Scenario, :count)
+      end
+    end
+  end
 end

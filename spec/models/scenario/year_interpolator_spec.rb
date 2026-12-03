@@ -281,4 +281,13 @@ RSpec.describe Scenario::YearInterpolator do
         .to be_within(1e-2).of(25)
     end
   end
+
+  context 'when given a privacy' do
+    let(:source) { create(:scenario, end_year: 2050, private: false) }
+
+    it 'uses it in place of the scenario privacy' do
+      expect(described_class.call(scenario: source, year: 2030, private: true).value!.private)
+        .to be(true)
+    end
+  end
 end

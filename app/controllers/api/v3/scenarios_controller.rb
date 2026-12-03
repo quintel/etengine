@@ -218,7 +218,8 @@ module Api
           year: interpolate_params.require(:end_year).to_i,
           start_scenario: @start_scenario,
           user: current_user,
-          ability: current_ability
+          ability: current_ability,
+          private: ActiveModel::Type::Boolean.new.cast(interpolate_params[:private])
         )
 
         result.either(
@@ -233,6 +234,8 @@ module Api
       rescue ActionController::ParameterMissing
         render json: { errors: ['Interpolated scenario must have an end year'] },
           status: :bad_request
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
       end
 
       # POST /api/v3/scenarios/interpolate
@@ -613,7 +616,7 @@ module Api
       end
 
       def interpolate_params
-        params.permit(:end_year, :start_scenario_id)
+        params.permit(:end_year, :start_scenario_id, :private)
       end
 
       # Internal: Load batch resources, render not found when not found or
