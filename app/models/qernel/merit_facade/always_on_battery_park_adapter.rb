@@ -63,6 +63,17 @@ module Qernel
         )
       end
 
+      # Public: Sets the installed capacity of the producer, and the output capacity of the output
+      # node. The output node is not a participant itself, so needs to be set explicitly here
+      def inject_installed_capacity!
+        super
+
+        output_node.dataset_set(
+          :"#{@context.carrier}_output_installed_capacity",
+          output_node.query.electricity_output_capacity
+        )
+      end
+
       def inject!
         total_demand = @park.production_curve.sum
 
