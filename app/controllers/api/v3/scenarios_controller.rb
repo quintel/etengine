@@ -318,14 +318,14 @@ module Api
           authorize!(:read, @scenario)
         else
           authorize!(:update, @scenario)
-        end
 
-        if unreadable_preset?(final_params[:scenario])
-          render(
-            json: { errors: { scenario_id: ['does not exist'] } },
-            status: :unprocessable_content
-          )
-          return
+          if unreadable_preset?(final_params[:scenario])
+            render(
+              json: { errors: { scenario_id: ['does not exist'] } },
+              status: :unprocessable_content
+            )
+            return
+          end
         end
 
         result = nil
