@@ -247,4 +247,82 @@ describe 'Updating a scenario with API v3' do
       end
     end
   end
+
+  # A reset copies the preset's values, so a new preset must be a scenario the caller may read.
+  # The scenario itself is unowned and public, so anyone may update it.
+  context 'when setting the preset' do
+    let(:preset) { create(:scenario, bound: true, private: true) }
+    let(:user) { create(:user) }
+
+    def set_preset(id, headers: {})
+      update_scenario(params: { scenario: { preset_scenario_id: id } }, headers:)
+    end
+
+    it 'refuses a private preset from a guest' do
+      expect { set_preset(preset.id) }.not_to(change(scenario, :preset_scenario_id))
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body['errors']).to eq('scenario_id' => ['does not exist'])
+    end
+
+    it 'refuses a private preset from a user without a grant' do
+      expect { set_preset(preset.id, headers: access_token_header(user, :write)) }
+        .not_to(change(scenario, :preset_scenario_id))
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it 'sets a private preset for a user with a read grant' do
+      grant = scenario_grant(read: [preset.id])
+      set_preset(preset.id, headers: access_token_header(user, :write, scenario_access: grant))
+
+      expect(response).to have_http_status(:ok)
+      expect(scenario.preset_scenario_id).to eq(preset.id)
+    end
+
+    it 'sets a public preset for a guest' do
+      public_preset = create(:scenario)
+      set_preset(public_preset.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(scenario.preset_scenario_id).to eq(public_preset.id)
+    end
+
+    # The same error as for a private preset, so the answer does not tell them apart
+    it 'refuses a preset that does not exist' do
+      set_preset(99_999)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body['errors']).to eq('scenario_id' => ['does not exist'])
+    end
+
+    # A JSON null, as pyETM sends to remove the preset
+    it 'removes the preset' do
+      scenario.update!(preset_scenario_id: create(:scenario).id)
+      params = { scenario: { preset_scenario_id: nil } }
+
+      put "/api/v3/scenarios/#{scenario.id}", params:, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(scenario.reload.preset_scenario_id).to be_nil
+    end
+
+    it 'accepts the current preset when it is sent again' do
+      scenario.update!(preset_scenario_id: preset.id)
+      params = { scenario: { preset_scenario_id: preset.id, keep_compatible: true } }
+
+      update_scenario(params:)
+
+      expect(response).to have_http_status(:ok)
+      expect(scenario).to have_attributes(preset_scenario_id: preset.id, keep_compatible?: true)
+    end
+
+    # scenario_id picks the preset of a new scenario only
+    it 'ignores scenario_id' do
+      expect { update_scenario(params: { scenario: { scenario_id: preset.id } }) }
+        .not_to(change(scenario, :preset_scenario_id))
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

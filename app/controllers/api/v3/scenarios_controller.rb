@@ -281,7 +281,8 @@ module Api
       #
       # A request with neither scenario attributes nor reset only runs the
       # gqueries: it needs read access and leaves the scenario untouched. Any
-      # other request needs update access.
+      # other request needs update access. A new preset_scenario_id also needs
+      # read access to that scenario.
       #
       # Example request parameters:
       #
@@ -317,6 +318,14 @@ module Api
           authorize!(:read, @scenario)
         else
           authorize!(:update, @scenario)
+        end
+
+        if unreadable_preset?(final_params[:scenario])
+          render(
+            json: { errors: { scenario_id: ['does not exist'] } },
+            status: :unprocessable_content
+          )
+          return
         end
 
         result = nil
@@ -522,6 +531,18 @@ module Api
             @scenario.errors.full_messages.map { |msg| "Scenario: #{msg}" }
           )
         end
+      end
+
+      # Internal: Whether the update gives the scenario a preset the caller may not
+      # read. A reset copies the preset's values, so as in create, such a preset
+      # gets the same error as one that does not exist. Removing the preset, or
+      # sending the current one, needs no check.
+      def unreadable_preset?(attrs)
+        preset_id = attrs[:preset_scenario_id]
+        return false if preset_id.blank? || preset_id.to_s == @scenario.preset_scenario_id.to_s
+
+        preset = Scenario.find_by(id: preset_id)
+        !(preset && can?(:read, preset))
       end
 
       # Internal: Cleaned up attributes for creating and updating scenarios.
