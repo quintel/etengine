@@ -110,8 +110,8 @@ module Api
         end
 
         if metadata[:source_dataset_key].present? &&
-            Etsource::Dataset.region_codes.exclude?(metadata[:source_dataset_key])
-          errors << 'Source dataset key is unknown or not supported'
+            !Area.exists?(metadata[:source_dataset_key])
+          errors << 'Source dataset key is unknown'
         end
 
         return if errors.empty?
