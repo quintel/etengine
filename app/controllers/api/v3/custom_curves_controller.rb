@@ -13,6 +13,7 @@ module Api
       before_action :ensure_valid_curve_name, except: :index
       before_action :ensure_upload_is_file, only: :update
       before_action :ensure_reasonable_file_size, only: :update
+      before_action :ensure_valid_metadata, only: :update
       before_action :ensure_curve_set, only: %i[show destroy]
 
       # Sends information about all custom curves attached to the scenario.
@@ -93,6 +94,29 @@ module Api
           json: { errors: ["No such custom curve: #{params[:id].inspect}"] },
           status: :unprocessable_content
         )
+      end
+
+      # Asserts that the metadata of a curve imported from another scenario holds whole numbers and
+      # a known dataset. Checked on upload only: copying a scenario saves its curves again, and
+      # must not fail on metadata that is already stored.
+      def ensure_valid_metadata
+        metadata = metadata_parameters
+        numbers = %i[source_scenario_id source_saved_scenario_id source_end_year]
+
+        errors = numbers.filter_map do |key|
+          next if metadata[key].blank? || metadata[key].to_s.match?(/\A\d+\z/)
+
+          "#{key.to_s.humanize} must be a whole number"
+        end
+
+        if metadata[:source_dataset_key].present? &&
+            !Area.exists?(metadata[:source_dataset_key])
+          errors << 'Source dataset key is unknown'
+        end
+
+        return if errors.empty?
+
+        render json: { errors: }, status: :unprocessable_content
       end
 
       # Asserts that the requested curve exists and is loadable.

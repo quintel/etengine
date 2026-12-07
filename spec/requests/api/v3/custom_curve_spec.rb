@@ -572,5 +572,80 @@ describe 'Custom curves', :etsource_fixture do
           .from(false).to(true)
       end
     end
+
+    context 'when uploading a curve imported from another scenario' do
+      let(:metadata) do
+        {
+          source_scenario_id: '123',
+          source_scenario_title: 'Imported',
+          source_saved_scenario_id: '45',
+          source_dataset_key: 'nl',
+          source_end_year: '2050'
+        }
+      end
+
+      let(:request) do
+        put url, params: {
+          file: fixture_file_upload('price_curve.csv', 'text/csv'),
+          metadata:
+        }, headers: write_header
+      end
+
+      let(:user_curve) { scenario.reload.user_curves.find_by(key: 'interconnector_1_price_curve') }
+
+      it 'stores the metadata' do
+        request
+
+        expect(user_curve.metadata_json).to include(
+          source_scenario_title: 'Imported',
+          source_dataset_key: 'nl',
+          source_end_year: 2050
+        )
+      end
+
+      context 'with markup in the title' do
+        let(:metadata) { super().merge(source_scenario_title: '<b>Imported</b> & kept') }
+
+        it 'stores the title as plain text' do
+          request
+          expect(user_curve.source_scenario_title).to eq('Imported & kept')
+        end
+      end
+
+      context 'with an encoded tag in the title' do
+        let(:metadata) { super().merge(source_scenario_title: '&lt;img src=x&gt;') }
+
+        it 'stores the title without angle brackets' do
+          request
+          expect(user_curve.source_scenario_title).to eq('img src=x')
+        end
+      end
+
+      context 'with an end year that is not a number' do
+        let(:metadata) { super().merge(source_end_year: '<b>2050</b>') }
+
+        it 'is rejected' do
+          request
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        it 'attaches no curve' do
+          expect { request }.not_to(change { scenario.user_curves.count })
+        end
+      end
+
+      context 'with an unknown dataset key' do
+        let(:metadata) { super().merge(source_dataset_key: '<b>nl</b>') }
+
+        it 'is rejected' do
+          request
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        it 'attaches no curve' do
+          expect { request }.not_to(change { scenario.user_curves.count })
+        end
+      end
+    end
   end
 end
