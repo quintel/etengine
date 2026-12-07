@@ -75,7 +75,7 @@ describe Inspect::GqueriesController, :etsource_fixture do
         request.headers.merge!(access_token_header(owner, :read))
         get :show, params: { id: gquery.key, api_scenario_id: scenario_with_invalid_dataset.id }
 
-        expect(response).to redirect_to(inspect_root_path(api_scenario_id: '_'))
+        expect(response).to redirect_to(inspect_path)
         expect(flash[:error]).to match(/unsupported dataset/)
         expect(flash[:error]).to include('de')
       end

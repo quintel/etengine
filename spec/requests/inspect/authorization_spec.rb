@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+# Unauthorized requests to the inspect pages are refused before the scenario is loaded.
+describe 'Authorizing the inspect pages', :etsource_fixture do
+  let(:scenario) { create(:scenario) }
+
+  def sign_in(user, admin: false)
+    generate_jwt(user)
+
+    payload = jwt_payload(user)
+    payload['user']['admin'] = admin
+
+    cookies[Identity.config.session_cookie_name] =
+      JWT.encode(payload, AuthorizationHelper.key, 'RS256', kid: 'test_key')
+  end
+
+  shared_examples_for 'a refused inspect request' do
+    it 'does not load the scenario' do
+      allow(Scenario).to receive(:find_for_calculation).and_call_original
+
+      get "/inspect/#{scenario.id}/gqueries/test"
+
+      expect(Scenario).not_to have_received(:find_for_calculation)
+    end
+  end
+
+  context 'when not signed in' do
+    it 'redirects to sign in' do
+      get "/inspect/#{scenario.id}/gqueries/test"
+      expect(response).to redirect_to(sign_in_path)
+    end
+
+    it_behaves_like 'a refused inspect request'
+  end
+
+  context 'when signed in as a non-admin' do
+    before { sign_in(create(:user)) }
+
+    it 'responds with 404 Not Found' do
+      get "/inspect/#{scenario.id}/gqueries/test"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it_behaves_like 'a refused inspect request'
+  end
+
+  context 'when signed in as an admin' do
+    before { sign_in(create(:user), admin: true) }
+
+    # "_" used to create a new scenario. It is now an unknown ID, which is a 404 in production.
+    it 'does not create a scenario for "_" as scenario ID' do
+      scenario
+      count = Scenario.count
+
+      expect { get '/inspect/_/gqueries/test' }.to raise_error(ActiveRecord::RecordNotFound)
+      expect(Scenario.count).to eq(count)
+    end
+
+    it 'loads the scenario' do
+      allow(Scenario).to receive(:find_for_calculation).and_call_original
+
+      get "/inspect/#{scenario.id}/gqueries/test"
+
+      expect(Scenario).to have_received(:find_for_calculation)
+    end
+  end
+end
