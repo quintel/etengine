@@ -2,9 +2,9 @@
 
 class Inspect::BaseController < ApplicationController
   layout 'data'
-  before_action :initialize_gql
 
   authorize_resource :class => false
+  before_action :initialize_gql
 
   rescue_from Inspect::LazyGql::DatasetNotFoundError, with: :handle_missing_dataset
 
@@ -15,22 +15,8 @@ class Inspect::BaseController < ApplicationController
   protected
 
   def initialize_gql
-    # Allows the substitution of a "_" in place of a scenario ID if the user
-    # wishes to start a new scenario.
-    start_scenario_and_redirect && return if params[:api_scenario_id] == '_'
-
     @api_scenario = Scenario.find_for_calculation(params[:api_scenario_id])
     @gql = Inspect::LazyGql.new(@api_scenario)
-  end
-
-  # Starts a new scenario and redirects the user to their requested page for the
-  # scenario.
-  def start_scenario_and_redirect
-    scenario = Scenario.create(
-      Scenario.default_attributes.merge(source: 'ETEngine Admin UI')
-    )
-
-    redirect_to url_for(api_scenario_id: scenario.id)
   end
 
   # Handles scenarios with missing/unsupported datasets by redirecting to a new scenario
@@ -40,6 +26,6 @@ class Inspect::BaseController < ApplicationController
     )
 
     flash[:error] = "This scenario uses an unsupported dataset (#{@api_scenario&.area_code}). Please create a new scenario."
-    redirect_to inspect_root_path(api_scenario_id: '_')
+    redirect_to inspect_path
   end
 end
