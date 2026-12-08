@@ -43,7 +43,7 @@ class Inspect::NodesController < Inspect::BaseController
   protected
 
   def diagram
-    depth = params[:depth]&.to_i || 3
+    depth = (params[:depth]&.to_i if current_user&.admin?) || 3
     base_url = "/inspect/#{@api_scenario.id}/graphs"
     node = params[:graph] == 'future' ? @node_future : @node_present
     node.to_image(depth, base_url)
