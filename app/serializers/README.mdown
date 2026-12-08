@@ -22,7 +22,7 @@
 
     [
       {
-          "area":"nl",
+          "area":"nl2023",
           "id":1,
           "parent_id":1,
           "enabled.etengine" = true,
@@ -57,7 +57,7 @@
     Status: 200 OK
 
       {
-          "area":"nl",
+          "area":"nl2023",
           "id":1,
           "parent_id":1,
           "enabled.etengine" = true,
@@ -95,7 +95,7 @@ If you set the optional `detailed` parameter then the `user_values` fields will 
     {
       "url": "http://et-engine.com/scenarios/999",
       "id": 999,
-      "area_code": "nl",
+      "area_code": "nl2023",
       "end_year": 2040,
       "template": 12345,
       "source": "ETM",
@@ -143,7 +143,7 @@ available attributes are:
 ##### Example
 
     "scenario" : {
-      "area_code": "nl",
+      "area_code": "nl2023",
       "end_year": 2040,
       "scenario_id": 12345,
       "source": "ETM"
@@ -156,7 +156,7 @@ available attributes are:
     {
       "url": "http://et-engine.com/scenarios/999",
       "id": 999,
-      "area_code": "nl",
+      "area_code": "nl2023",
       "end_year": 2040,
       "template": 12345,
       "source": "ETM"
@@ -257,7 +257,7 @@ Here is a complete server response that mixes valid and not valid data:
       "scenario": {
         "url": "http://etengine.dev/api/v3/scenarios/30324",
         "id": 30324,
-        "area_code": "nl",
+        "area_code": "nl2023",
         "end_year": 2040,
         "template": null,
         "source": null,
