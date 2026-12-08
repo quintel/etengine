@@ -27,12 +27,10 @@ describe Inspect::GqueriesController, :etsource_fixture do
 
     context 'when the scenario is private' do
       before do
-        scenario.update(private: true)
+        scenario.update(private: true, bound: true)
       end
 
       it "should be unsuccessful" do
-        pending('Wait for merge multi-user support')
-
         request.headers.merge!(access_token_header(create(:user), :read))
         get :index, params: { api_scenario_id: scenario.id }
         expect(response).not_to render_template(:index)
