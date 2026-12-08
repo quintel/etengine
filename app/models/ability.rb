@@ -5,7 +5,6 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    can :read, Scenario, private: false
     can :manage, :all if user&.admin?
   end
 end
