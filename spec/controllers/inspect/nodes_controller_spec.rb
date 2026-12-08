@@ -23,6 +23,50 @@ describe Inspect::NodesController do
       end
     end
 
+    context 'with a diagram' do
+      let(:depths) { [] }
+
+      def get_diagram(depth: nil)
+        params = { api_scenario_id: scenario.id, graph_name: 'energy', id: 'foo', format: :svg }
+        get(:show, params: depth ? params.merge(depth:) : params)
+      end
+
+      before do
+        allow_any_instance_of(Qernel::Node).to receive(:to_image) do |_node, depth|
+          depths << depth
+          instance_double(GraphDiagram, to_svg: '<svg></svg>')
+        end
+      end
+
+      it 'draws three levels by default' do
+        get_diagram
+        expect(depths).to eq([3])
+      end
+
+      it 'draws three levels for a guest asking for another depth' do
+        get_diagram(depth: 4)
+        expect(depths).to eq([3])
+      end
+
+      it 'draws three levels for a signed-in user asking for another depth' do
+        sign_in FactoryBot.create(:user)
+        get_diagram(depth: 1000)
+        expect(depths).to eq([3])
+      end
+
+      it 'draws three levels for an admin by default' do
+        sign_in admin
+        get_diagram
+        expect(depths).to eq([3])
+      end
+
+      it 'draws the depth an admin asks for' do
+        sign_in admin
+        get_diagram(depth: 1000)
+        expect(depths).to eq([1000])
+      end
+    end
+
     context 'with a valid graph and invalid node key' do
       it 'renders Not Found' do
         get :show, params: { api_scenario_id: scenario.id, graph_name: 'energy', id: 'nope' }
