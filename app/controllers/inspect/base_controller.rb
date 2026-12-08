@@ -16,7 +16,8 @@ class Inspect::BaseController < ApplicationController
 
   def initialize_gql
     @api_scenario = Scenario.find_for_calculation(params[:api_scenario_id])
-    authorize!(:read, @api_scenario)
+    # Anyone who can read the scenario through the API can read it here
+    Api::GrantAbility.new(identity_token, current_user).authorize!(:read, @api_scenario)
     @gql = Inspect::LazyGql.new(@api_scenario)
   end
 

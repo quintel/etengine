@@ -3,14 +3,16 @@
 require 'spec_helper'
 
 # Unauthorized requests to the inspect pages are refused before the scenario is loaded.
-# The few pages open to guests show only public scenarios to anyone but admins.
+# The few pages open to guests show a scenario to anyone who can read it through the API.
 describe 'Authorizing the inspect pages', :etsource_fixture do
   let(:scenario) { create(:scenario) }
 
-  def sign_in(user, admin: false)
+  def sign_in(user, admin: false, scenario_access: nil)
     generate_jwt(user)
 
-    payload = jwt_payload(user)
+    # The scopes of MyETM's session cookie
+    scopes = 'openid profile email roles scenarios:read scenarios:write scenarios:delete'
+    payload = jwt_payload(user, scopes:, scenario_access:)
     payload['user']['admin'] = admin
 
     cookies[Identity.config.session_cookie_name] =
@@ -77,6 +79,8 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
     end
 
     context 'when the scenario is private' do
+      let(:user) { create(:user) }
+
       before { scenario.update!(private: true, bound: true) }
 
       it 'redirects a guest to sign in' do
@@ -84,10 +88,23 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
         expect(response).to redirect_to(sign_in_path)
       end
 
-      it 'responds with 404 Not Found to a non-admin' do
-        sign_in(create(:user))
+      it 'responds with 404 Not Found to a user without access' do
+        sign_in(user)
         get url
         expect(response).to have_http_status(:not_found)
+      end
+
+      it 'responds with 200 OK to a user with read access' do
+        sign_in(user, scenario_access: scenario_grant(read: [scenario.id]))
+        get url
+        expect(response).to have_http_status(:ok)
+      end
+
+      it 'responds with 200 OK to the creator of an unsaved scenario' do
+        scenario.update!(bound: false, creator_id: user.id)
+        sign_in(user)
+        get url
+        expect(response).to have_http_status(:ok)
       end
 
       it 'responds with 200 OK to an admin' do
