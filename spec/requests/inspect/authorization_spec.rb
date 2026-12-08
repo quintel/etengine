@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 # Unauthorized requests to the inspect pages are refused before the scenario is loaded.
+# The few pages open to guests show only public scenarios to anyone but admins.
 describe 'Authorizing the inspect pages', :etsource_fixture do
   let(:scenario) { create(:scenario) }
 
@@ -65,5 +66,51 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
 
       expect(Scenario).to have_received(:find_for_calculation)
     end
+  end
+
+  shared_examples_for 'an inspect page open to guests' do |path|
+    let(:url) { "/inspect/#{scenario.id}/#{path}" }
+
+    it 'responds with 200 OK to a guest for a public scenario' do
+      get url
+      expect(response).to have_http_status(:ok)
+    end
+
+    context 'when the scenario is private' do
+      before { scenario.update!(private: true, bound: true) }
+
+      it 'redirects a guest to sign in' do
+        get url
+        expect(response).to redirect_to(sign_in_path)
+      end
+
+      it 'responds with 404 Not Found to a non-admin' do
+        sign_in(create(:user))
+        get url
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'responds with 200 OK to an admin' do
+        sign_in(create(:user), admin: true)
+        get url
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+
+  describe 'GET the gqueries' do
+    it_behaves_like 'an inspect page open to guests', 'gqueries'
+  end
+
+  describe 'GET a gquery' do
+    it_behaves_like 'an inspect page open to guests', 'gqueries/bar_demand'
+  end
+
+  describe 'GET a node' do
+    it_behaves_like 'an inspect page open to guests', 'graphs/energy/nodes/foo'
+  end
+
+  describe 'GET a layout' do
+    it_behaves_like 'an inspect page open to guests', 'layouts/energy.json'
   end
 end
