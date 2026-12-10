@@ -2,8 +2,6 @@ dataset_collections:
   countries:
     - AT_austria
     - BEGM11002_antwerpen
-    - BEGM13040_turnhout
-    - BEGM35013_oostende
     - BE_belgium
     - BG_bulgaria
     - CH_switzerland
@@ -32,13 +30,10 @@ dataset_collections:
     - RO_romania
     - RS_serbia
     - SE_sweden
-    - SG_singapore
     - SI_slovenia
     - SK_slovakia
     - UKNI01_northern_ireland
     - UK_united_kingdom
-    - VUNH5_efate
     - eu
-    - nl
     - nl2019
     - nl2023
