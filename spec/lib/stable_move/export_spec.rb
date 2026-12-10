@@ -61,6 +61,17 @@ describe StableMove::Export do
     expect(messages.pluck('type')).to eq(%w[header rows end])
   end
 
+  it 'writes a blob that attachments share once' do
+    stub_const('StableMove::Export::SLICE', 1)
+    clone = FactoryBot.create(:scenario)
+    attachment = ScenarioAttachment.create!(scenario:, key: 'esdl_file')
+    attachment.file.attach(io: StringIO.new('<esdl/>'), filename: 'energy_system.esdl')
+    ScenarioAttachment.create!(scenario: clone, key: 'esdl_file').file.attach(attachment.file.blob)
+    plan['engine']['scenario_ids'] << clone.id
+
+    expect(described_class.new(plan, io).call['rows']).to include('active_storage_blobs' => 1)
+  end
+
   it 'counts the scenarios it found in the header' do
     described_class.new(plan, io).call
     expect(messages.first)

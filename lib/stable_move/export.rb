@@ -144,12 +144,13 @@ module StableMove
     end
 
     # Writes the blobs, attachments and variants of the scenario attachments, then the files.
+    # A cloned scenario's attachments share their blobs, so each blob is written once.
     # Returns the keys of the blobs whose file is gone.
     def write_storage(attachment_ids)
       attachments = ActiveStorage::Attachment.where(record_type: ATTACHMENT_TYPE)
       blob_ids = attachment_ids.each_slice(SLICE).flat_map do |ids|
         attachments.where(record_id: ids).pluck(:blob_id)
-      end
+      end.uniq
 
       write_rows('active_storage_blobs', 'id', blob_ids)
       write_rows(
