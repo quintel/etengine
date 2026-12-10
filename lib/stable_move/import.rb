@@ -20,8 +20,10 @@ module StableMove
       'active_storage_variant_records' => 'blob_id'
     }.freeze
 
-    def initialize(io)
+    # progress - Called with a table and the rows imported into it so far, after each batch and file.
+    def initialize(io, progress: nil)
       @io = io
+      @progress = progress
       @counts = Hash.new(0)
       @uploaded = Set.new
     end
@@ -179,6 +181,7 @@ module StableMove
 
       connection.execute(prefix + values.join(', ')) if values.any?
       @counts[table] += rows.size
+      @progress&.call(table, @counts[table])
     end
 
     def quote(value, binary)
@@ -194,6 +197,7 @@ module StableMove
 
       @uploaded << message['key']
       @counts['files'] += 1
+      @progress&.call('files', @counts['files'])
     end
 
     def delete_files(files)

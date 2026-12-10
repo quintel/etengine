@@ -58,6 +58,13 @@ describe StableMove::Import do
     expect(Scenario.pluck(:id)).to contain_exactly(current.id, history.id)
   end
 
+  it 'reports the rows and files it imported so far' do
+    progress = []
+    described_class.new(file, progress: ->(table, count) { progress << [table, count] }).call
+
+    expect(progress).to include(['scenarios', 2], ['files', 1])
+  end
+
   it 'keeps the scenario values' do
     import
     expect(Scenario.find(current.id).user_values).to eq(user_values)

@@ -25,6 +25,22 @@ namespace :stable_move do
   show = ->(lines) { puts '-' * 72, lines, '-' * 72 }
   stop = ->(error) { abort(['-' * 72, "Stopped: #{error.message}", '-' * 72].join("\n")) }
 
+  # Prints how far an export or import is: when it starts on a table, then every 15 seconds.
+  progress = lambda do
+    started = shown = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    current = nil
+
+    lambda do |table, count|
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      next if table == current && now - shown < 15
+
+      current = table
+      shown = now
+      puts "#{table}: #{count} so far, after #{(now - started).round} seconds"
+      $stdout.flush
+    end
+  end
+
   # Shows a summary and goes on only when the person running the task types yes. Without a terminal
   # there is no answer, so it stops.
   confirm = lambda do |lines, question|
@@ -43,7 +59,7 @@ namespace :stable_move do
     path = dir.join('export.msgpack.gz')
     started = Time.current
 
-    report = path.open('wb') { |io| StableMove::Export.new(plan, io).call }
+    report = path.open('wb') { |io| StableMove::Export.new(plan, io, progress: progress.call).call }
     dir.join('export.json').write(JSON.generate(report))
 
     show.call([
@@ -66,7 +82,7 @@ namespace :stable_move do
     confirm.call(preview, "Replace every scenario in #{Settings.version_tag} with those in the file?")
 
     started = Time.current
-    report = path.open('rb') { |io| StableMove::Import.new(io).call }
+    report = path.open('rb') { |io| StableMove::Import.new(io, progress: progress.call).call }
 
     show.call(["Imported in #{(Time.current - started).round} seconds", '', *report])
   rescue StableMove::Error => e

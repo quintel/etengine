@@ -22,9 +22,11 @@ module StableMove
     SLICE = 500
     ATTACHMENT_TYPE = 'ScenarioAttachment'
 
-    def initialize(plan, io)
+    # progress - Called with a table and the rows written to it so far, after each batch and file.
+    def initialize(plan, io, progress: nil)
       @plan = plan
       @io = io
+      @progress = progress
       @ids = plan.dig('engine', 'scenario_ids').map(&:to_i)
       @moving = @ids.to_set
       @protected = plan.dig('engine', 'protect').to_set(&:to_i)
@@ -177,6 +179,7 @@ module StableMove
           'data' => blob.download
         )
         @counts['files'] += 1
+        @progress&.call('files', @counts['files'])
       rescue ActiveStorage::FileNotFoundError
         missing << blob.key
       end
@@ -201,6 +204,7 @@ module StableMove
 
         write('type' => 'rows', 'table' => table, 'columns' => result.fields, 'rows' => rows)
         @counts[table] += rows.size
+        @progress&.call(table, @counts[table])
       end
     end
 

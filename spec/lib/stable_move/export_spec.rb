@@ -61,6 +61,13 @@ describe StableMove::Export do
     expect(messages.pluck('type')).to eq(%w[header rows end])
   end
 
+  it 'reports the rows it wrote so far' do
+    progress = []
+    described_class.new(plan, io, progress: ->(table, count) { progress << [table, count] }).call
+
+    expect(progress).to include(['scenarios', 1])
+  end
+
   it 'writes a blob that attachments share once' do
     stub_const('StableMove::Export::SLICE', 1)
     clone = FactoryBot.create(:scenario)
