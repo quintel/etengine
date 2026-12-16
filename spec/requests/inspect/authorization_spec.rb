@@ -90,10 +90,17 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
     end
   end
 
+  # InspectSignInGate sends visitors without a session cookie to sign in before Rails.
+  # A cookie that is not a valid token gets past it, and Rails treats the visitor as a guest.
+  def visit_as_guest
+    cookies[Identity.config.session_cookie_name] = 'not-a-token'
+  end
+
   shared_examples_for 'an inspect page open to guests' do |path|
     let(:url) { "/inspect/#{scenario.id}/#{path}" }
 
     it 'responds with 200 OK to a guest for a public scenario' do
+      visit_as_guest
       get url
       expect(response).to have_http_status(:ok)
     end
@@ -104,6 +111,7 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
       before { scenario.update!(private: true, bound: true) }
 
       it 'redirects a guest to sign in' do
+        visit_as_guest
         get url
         expect(response).to redirect_to(sign_in_path)
       end
