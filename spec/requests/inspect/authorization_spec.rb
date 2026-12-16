@@ -27,7 +27,27 @@ describe 'Authorizing the inspect pages', :etsource_fixture do
   end
 
   context 'when not signed in' do
-    it 'redirects to sign in' do
+    it 'redirects to sign in at MyETM, returning to the page' do
+      get "/inspect/#{scenario.id}/gqueries/test"
+
+      return_to = "#{Identity.config.client_uri}/inspect/#{scenario.id}/gqueries/test"
+      expect(response).to redirect_to(
+        "#{Identity.config.issuer}/identity/sign_in?#{URI.encode_www_form(return_to:)}"
+      )
+    end
+
+    it 'does not start a session' do
+      get "/inspect/#{scenario.id}/gqueries/test"
+      expect(response.headers['set-cookie']).to be_blank
+    end
+
+    it_behaves_like 'a refused inspect request'
+  end
+
+  context 'with a session cookie that is not a valid token' do
+    before { cookies[Identity.config.session_cookie_name] = 'not-a-token' }
+
+    it 'leaves the check to Rails, which redirects to sign in' do
       get "/inspect/#{scenario.id}/gqueries/test"
       expect(response).to redirect_to(sign_in_path)
     end
