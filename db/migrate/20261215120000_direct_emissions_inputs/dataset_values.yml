@@ -1,0 +1,52 @@
+# The values dumped to dataset_values.jsonl, from ETSource:
+#
+#   bundle exec rake dataset_dump MANIFEST=<path to this file>
+
+# The molecule node of every new input with an old counterpart. Its demand is the start value of
+# the input, in kton.
+nodes:
+  - agriculture_non_specified_energetic_other_ghg
+  - agriculture_non_specified_non_energetic_co2
+  - agriculture_non_specified_non_energetic_other_ghg
+  - buildings_non_specified_energetic_other_ghg
+  - energy_electricity_and_heat_production_energetic_other_ghg
+  - energy_fuels_production_energetic_other_ghg
+  - energy_fugitive_emissions_non_energetic_co2
+  - energy_fugitive_emissions_non_energetic_other_ghg
+  - energy_hydrogen_production_non_energetic_other_ghg
+  - energy_methanol_production_non_energetic_other_ghg
+  - households_non_specified_energetic_other_ghg
+  - industry_aluminium_non_energetic_co2
+  - industry_aluminium_non_energetic_other_ghg
+  - industry_chemicals_non_energetic_co2
+  - industry_chemicals_non_energetic_other_ghg
+  - industry_fertilizers_non_energetic_other_ghg
+  - industry_food_non_energetic_co2
+  - industry_food_non_energetic_other_ghg
+  - industry_non_specified_energetic_other_ghg
+  - industry_other_metals_non_energetic_co2
+  - industry_other_metals_non_energetic_other_ghg
+  - industry_other_non_energetic_co2
+  - industry_other_non_energetic_other_ghg
+  - industry_paper_non_energetic_co2
+  - industry_paper_non_energetic_other_ghg
+  - industry_refineries_energetic_other_ghg
+  - industry_refineries_non_energetic_other_ghg
+  - industry_steel_non_energetic_co2
+  - industry_steel_non_energetic_other_ghg
+  - other_indirect_emissions_non_energetic_co2
+  - other_non_specified_energetic_other_ghg
+  - other_other_transportation_energetic_other_ghg
+  - transport_non_specified_energetic_other_ghg
+  - waste_non_specified_non_energetic_co2
+  - waste_non_specified_non_energetic_other_ghg
+
+# The area attributes the old agriculture inputs scaled, in Mt. They weigh the percentages of
+# those inputs when several of them combine into one new input.
+area:
+  - non_energetic_emissions_co2_agriculture_manure
+  - non_energetic_emissions_co2_agriculture_soil_cultivation
+  - non_energetic_emissions_other_ghg_agriculture_fermentation
+  - non_energetic_emissions_other_ghg_agriculture_manure
+  - non_energetic_emissions_other_ghg_agriculture_other
+  - non_energetic_emissions_other_ghg_agriculture_soil_cultivation
