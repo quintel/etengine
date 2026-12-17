@@ -99,8 +99,6 @@
       #content= yield
       #footer
         = yield :footer
-    - unless Settings.standalone
-      = render "layouts/ga" if Rails.env.production?
 
     :javascript
       $('[rel=tooltip]').tooltip();
