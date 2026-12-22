@@ -13,8 +13,7 @@ class Input
     def read(scenario, input)
       cache_key = input_cache_key(scenario, input)
 
-      Rails.cache.read(cache_key) ||
-        (warm_values_for(scenario) && Rails.cache.read(cache_key))
+      Rails.cache.read(cache_key) || warm_values_for(scenario)[cache_key]
     end
 
     # Public: Retrieves cached data for multiple inputs at once.
@@ -36,10 +35,7 @@ class Input
 
       if missing_keys.any?
         missing_input_keys = missing_keys.map { |cache_key| key_to_input[cache_key] }
-        warm_specific_inputs(scenario, missing_input_keys)
-
-        # Re-read newly cached values
-        cached_values.merge!(Rails.cache.read_multi(*missing_keys))
+        cached_values.merge!(warm_specific_inputs(scenario, missing_input_keys))
       end
 
       # Convert cache keys back to input keys
@@ -48,48 +44,49 @@ class Input
 
     private
 
-    # Internal: Sets the hash containing all of the input attributes.
-    #
-    # scenario - A scenario with an area code and end year.
-    # input    - The input whose values are to be set.
-    # values   - Values for the input in the form
-    #            { min: Numeric, max: Numeric } etc
-    #
-    # Returns the values written.
-    def set(scenario, input, values)
-      Rails.cache.write(input_cache_key(scenario, input), values)
-    end
-
     # Internal: Pre-calculates values for each input.
     #
     # scenario - A scenario with an area code and end year. All other attributes
     #            are ignored.
     #
-    # Returns nothing.
+    # Returns a hash of { cache_key => values }.
     def warm_values_for(scenario)
-      attributes = scenario.attributes.slice('area_code', 'end_year')
-      gql        = Scenario.new(attributes).gql
-
-      Input.all.each do |input|
-        set(scenario, input, values_for(input, gql))
-      end
+      write_values(scenario, Input.all)
     end
 
     # Internal: Pre-calculates values for specific inputs only.
     #
     # Avoids calculating all 1000+ inputs when only validating a few.
+    #
+    # Returns a hash of { cache_key => values }.
     def warm_specific_inputs(scenario, input_keys)
-      return if input_keys.empty?
+      write_values(scenario, input_keys.filter_map { |key| Input.get(key) })
+    end
+
+    # Internal: Calculates the values of the inputs and caches them in one
+    # write. Values calculated before an error are still cached.
+    #
+    # The values are returned rather than read back, so a failed cache write
+    # does not fail the request.
+    #
+    # scenario - A scenario with an area code and end year.
+    # inputs   - The inputs whose values are to be calculated.
+    #
+    # Returns a hash of { cache_key => values }.
+    def write_values(scenario, inputs)
+      values = {}
+      return values if inputs.empty?
 
       attributes = scenario.attributes.slice('area_code', 'end_year')
       gql        = Scenario.new(attributes).gql
 
-      input_keys.each do |key|
-        input = Input.get(key)
-        next unless input
-
-        set(scenario, input, values_for(input, gql))
+      inputs.each do |input|
+        values[input_cache_key(scenario, input)] = values_for(input, gql)
       end
+
+      values
+    ensure
+      Rails.cache.write_multi(values) if values.present?
     end
 
     # Internal: The values which will be cached for an input.
