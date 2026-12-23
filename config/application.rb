@@ -52,6 +52,8 @@ module Etm
 
     # Store files locally.
     config.active_storage.service = :local
+    # Attachments are curve/ESDL files, never images: no image_processing gem.
+    config.active_storage.variant_processor = :disabled
 
     Config.setup do |config|
       config.const_name = 'Settings'
