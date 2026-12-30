@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/quintel/atlas.git
-  revision: b2d47a1495f85638398d89acc17c6a2da7d2acac
-  ref: b2d47a1
+  revision: 7e93296cd389c489bca4113ea4a3911be5c58012
+  ref: 7e93296
   specs:
     atlas (1.0.0)
       activemodel (>= 7)
