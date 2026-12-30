@@ -256,13 +256,13 @@
     {
       "warning_type": "Dangerous Eval",
       "warning_code": 13,
-      "fingerprint": "25b86a9c0e8d392511ae09d6ef7bf0fdb2ed2b9deaf3cafbf438682f037cff39",
+      "fingerprint": "23ba4042ed7fe7017e40a66d9e09274d36aedf842fc7254e2073c6662483f08c",
       "check_name": "Evaluation",
       "message": "Dynamic string evaluated as code",
       "file": "app/models/qernel/carrier.rb",
-      "line": 132,
+      "line": 127,
       "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
-      "code": "self.class_eval(\"        def #{name}\\n          @key == #{name.to_s[(0...-1)].to_sym.inspect}\\n        end\\n\", \"app/models/qernel/carrier.rb\", 133)",
+      "code": "self.class_eval(\"        def #{name}\\n          @key == #{name.to_s[(0...-1)].to_sym.inspect}\\n        end\\n\", \"app/models/qernel/carrier.rb\", 128)",
       "render_path": null,
       "location": {
         "type": "method",
