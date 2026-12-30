@@ -58,16 +58,11 @@ class Carrier
     :carriers
   end
 
-  # The effective total co2 emission that gets emitted from
-  # exploration until waste treatment. The user can change the
-  # individual co2_xxx_per_mj only indirectly by specifying
-  # origin of country for a specific carrier.
+  # Public: The CO2 emitted per MJ of the carrier.
   #
-  # @return [Float]
-  #   The sum of CO2_FCE_COMPONENTS.
-  #
+  # Returns the `co2_per_mj` set on the carrier or, when there is none, the emissions of converting
+  # the carrier (`co2_conversion_per_mj`).
   def co2_per_mj
-    # can be overwritten by Fce plugin
     fetch(:co2_per_mj) { co2_conversion_per_mj }
   end
 

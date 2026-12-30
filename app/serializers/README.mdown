@@ -264,7 +264,7 @@ Here is a complete server response that mixes valid and not valid data:
         "created_at": "2012-07-31T15:53:53+02:00"
       },
       "gqueries": {
-        "wood_pellets_extraction_in_fuel_chain_emissions": {
+        "gquery_1": {
           "unit": null,
             "present": 1.1470420000000001,
             "future": 1.1470420000000001
